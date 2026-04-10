@@ -4,7 +4,8 @@ import java.util.Scanner;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
+
         Scanner sc = new Scanner(System.in);
         RecordFile rf = new RecordFile();
         int choice;
@@ -43,10 +44,10 @@ public class Main {
                     rf.deleteRecord();
                     break;
 
-                
                 case 6:
                     rf.countRecords();
                     break;
+
                 case 7:
                     System.out.println("Program ended.");
                     break;
