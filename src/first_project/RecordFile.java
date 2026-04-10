@@ -1,191 +1,176 @@
 package first_project;
 
 import java.io.*;
+
 import java.util.ArrayList;
-import java.util.Scanner;
 
 public class RecordFile {
 
     String filePath = "student.dat";
-    Scanner sc = new Scanner(System.in);
 
-    public ArrayList<Student> getAllData() {
-        ArrayList<Student> list = new ArrayList<Student>();
-        File f = new File(filePath);
-
-        if (!f.exists() || f.length() == 0) {
-            return list;
-        }
-
-        try {
-            ObjectInputStream in = new ObjectInputStream(new FileInputStream(filePath));
-            list = (ArrayList<Student>) in.readObject();
-            in.close();
-        } catch (Exception e) {
-            System.out.println("Problem while reading file.");
-        }
-
-        return list;
-    }
-
-    public void saveAllData(ArrayList<Student> list) {
-        try {
-            ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(filePath));
-            out.writeObject(list);
-            out.close();
-        } catch (Exception e) {
-            System.out.println("Problem while saving file.");
-        }
-    }
-
-    public void addRecord() {
+    // ADD
+    public void addRecord() throws Exception {
         ArrayList<Student> list = getAllData();
 
-        System.out.print("Enter roll number: ");
+        java.util.Scanner sc = new java.util.Scanner(System.in);
+
+        System.out.print("Enter roll: ");
         int roll = sc.nextInt();
         sc.nextLine();
 
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).getRoll() == roll) {
-                System.out.println("This roll number already exists.");
+                System.out.println("Roll already exists");
                 return;
             }
         }
 
-        System.out.print("Enter student name: ");
+        System.out.print("Enter name: ");
         String name = sc.nextLine();
-
-        if (name.length() == 0) {
-            System.out.println("Name cannot be empty.");
-            return;
-        }
 
         System.out.print("Enter marks: ");
         double marks = sc.nextDouble();
 
-        if (marks < 0 || marks > 100) {
-            System.out.println("Marks must be between 0 and 100.");
-            return;
-        }
+        Student s = new Student(roll, name, marks);
+        list.add(s);
 
-        Student obj = new Student(roll, name, marks);
-        list.add(obj);
-        saveAllData(list);
-
-        System.out.println("New record inserted.");
+        writeData(list);
+        System.out.println("Record added");
     }
 
-    public void showRecords() {
+    // GET ALL
+    public ArrayList<Student> getAllData() throws Exception {
+        File f = new File(filePath);
+        ArrayList<Student> list = new ArrayList<Student>();
+
+        if (!f.exists() || f.length() == 0) {
+            return list;
+        }
+
+        ObjectInputStream in = new ObjectInputStream(new FileInputStream(filePath));
+        list = (ArrayList<Student>) in.readObject();
+        in.close();
+
+        return list;
+    }
+
+    // WRITE
+    public void writeData(ArrayList<Student> list) throws Exception {
+        FileOutputStream fos = new FileOutputStream(filePath);
+        ObjectOutputStream out = new ObjectOutputStream(fos);
+
+        out.writeObject(list);
+
+        out.close();
+        fos.close();
+    }
+
+    // VIEW
+    public void showRecords() throws Exception {
         ArrayList<Student> list = getAllData();
 
         if (list.size() == 0) {
-            System.out.println("No records available.");
+            System.out.println("No data");
             return;
         }
-
-        System.out.println("\nRoll\tName\tMarks");
-        System.out.println("--------------------------------");
 
         for (int i = 0; i < list.size(); i++) {
             list.get(i).printData();
         }
     }
 
-    public void searchRecord() {
-        ArrayList<Student> list = getAllData();
+    // SEARCH
+    public void searchRecord() throws Exception {
+        java.util.Scanner sc = new java.util.Scanner(System.in);
 
-        if (list.size() == 0) {
-            System.out.println("File is empty.");
-            return;
-        }
-
-        System.out.print("Enter roll number to search: ");
+        System.out.print("Enter roll: ");
         int roll = sc.nextInt();
+
+        ArrayList<Student> list = getAllData();
 
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).getRoll() == roll) {
-                System.out.println("\nStudent found:");
-                System.out.println("Roll\tName\tMarks");
-                System.out.println("--------------------------------");
                 list.get(i).printData();
                 return;
             }
         }
 
-        System.out.println("No student found with this roll number.");
+        System.out.println("Not found");
     }
 
-    public void updateRecord() {
-        ArrayList<Student> list = getAllData();
+    // UPDATE
+    public void updateRecord() throws Exception {
+        java.util.Scanner sc = new java.util.Scanner(System.in);
 
-        if (list.size() == 0) {
-            System.out.println("No data available.");
-            return;
-        }
-
-        System.out.print("Enter roll number to update: ");
+        System.out.print("Enter roll: ");
         int roll = sc.nextInt();
         sc.nextLine();
 
+        ArrayList<Student> list = getAllData();
+
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).getRoll() == roll) {
+
                 System.out.print("Enter new name: ");
-                String newName = sc.nextLine();
+                String name = sc.nextLine();
 
                 System.out.print("Enter new marks: ");
-                double newMarks = sc.nextDouble();
+                double marks = sc.nextDouble();
 
-                if (newMarks < 0 || newMarks > 100) {
-                    System.out.println("Marks must be between 0 and 100.");
-                    return;
-                }
+                list.get(i).setStudentName(name);
+                list.get(i).setMarks(marks);
 
-                list.get(i).setStudentName(newName);
-                list.get(i).setMarks(newMarks);
-
-                saveAllData(list);
-                System.out.println("Record updated.");
+                writeData(list);
+                System.out.println("Updated");
                 return;
             }
         }
 
-        System.out.println("Student not found.");
+        System.out.println("Not found");
     }
 
-    public void deleteRecord() {
-        ArrayList<Student> list = getAllData();
-        ArrayList<Student> newList = new ArrayList<Student>();
+    // DELETE
+    public void deleteRecord() throws Exception {
+        java.util.Scanner sc = new java.util.Scanner(System.in);
 
-        if (list.size() == 0) {
-            System.out.println("No data available.");
-            return;
-        }
-
-        System.out.print("Enter roll number to delete: ");
+        System.out.print("Enter roll: ");
         int roll = sc.nextInt();
 
-        boolean flag = false;
+        ArrayList<Student> list = getAllData();
 
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).getRoll() == roll) {
-                flag = true;
-            } else {
-                newList.add(list.get(i));
+                list.remove(i);
+                writeData(list);
+                System.out.println("Deleted");
+                return;
             }
         }
 
-        if (flag == true) {
-            saveAllData(newList);
-            System.out.println("Record deleted.");
-        } else {
-            System.out.println("Student not found.");
-        }
+        System.out.println("Not found");
     }
 
-
-
-    public void countRecords() {
+    // SORT
+    public ArrayList<Student> sortByMarks() throws Exception {
         ArrayList<Student> list = getAllData();
-        System.out.println("Total students = " + list.size());
+
+        for (int i = 0; i < list.size() - 1; i++) {
+            for (int j = 0; j < list.size() - i - 1; j++) {
+                if (list.get(j).getMarks() < list.get(j + 1).getMarks()) {
+
+                    Student temp = list.get(j);
+                    list.set(j, list.get(j + 1));
+                    list.set(j + 1, temp);
+                }
+            }
+        }
+
+        return list;
+    }
+
+    // COUNT
+    public void countRecords() throws Exception {
+        ArrayList<Student> list = getAllData();
+        System.out.println("Total = " + list.size());
     }
 }
